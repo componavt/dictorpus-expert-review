@@ -3,11 +3,11 @@
 
 ```
    ┌─────────────────────────────────────────┐
-   │   lake          🥇 (9 votes)             │
-   │   small lake    🥈 (4 votes)             │
-   │   pond          🥉 (1 vote)              │
-   │                                           │
-   │   You pick. We remember. Nobody argues.  │
+   │   lake          🥇 (9 votes)             
+   │   small lake    🥈 (4 votes)             
+   │   pond          🥉 (1 vote)              
+   │                                           
+   │   You pick. We remember. Nobody argues.  
    └─────────────────────────────────────────┘
 ```
 
@@ -43,18 +43,18 @@ we built one. 🪄
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│  Task 47 of 312                              NOUN 📘 │
-│  Russian gloss: "небольшое озеро"                    │
-│  Lemmas affected: 14      Languages: krl, lud, olo   │
-│                                                       │
-│  ⭐ Suggested: lake                                   │
-│                                                       │
-│  ○ lake         (9 votes)                            │
-│  ○ small lake   (4 votes)                            │
-│  ○ pond         (1 vote)                             │
-│  ○ ✏️ type your own                                   │
-│                                                       │
-│  [ Accept ]   [ Skip for now ]   [ ← Back ]          │
+│  Task 47 of 312                              NOUN 📘 
+│  Russian gloss: "небольшое озеро"                    
+│  Lemmas affected: 14      Languages: krl, lud, olo   
+│                                                       
+│  ⭐ Suggested: lake                                   
+│                                                       
+│  ○ lake         (9 votes)                            
+│  ○ small lake   (4 votes)                            
+│  ○ pond         (1 vote)                             
+│  ○ ✏️ type your own                                   
+│                                                       
+│  [ Accept ]   [ Skip for now ]   [ ← Back ]          
 └──────────────────────────────────────────────────────┘
 ```
 
