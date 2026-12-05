@@ -148,3 +148,12 @@ class AppTests(unittest.TestCase):
         second.radio[0].set_value("no").run()
         self.assertEqual(second.radio[0].value, "yes")
         self.assertIn("другой вкладке", second.warning[0].value)
+
+    def test_rerun_after_own_commit_keeps_current_input(self):
+        app = AppTest.from_file(str(APP)).run()
+        initial_snapshot = app.session_state["snapshot"]
+        app.radio[1].set_value("yes").run()
+        app.session_state["snapshot"] = initial_snapshot
+        app.radio[2].set_value("single").run()
+        self.assertFalse(app.warning)
+        self.assertEqual(app.radio[2].value, "single")

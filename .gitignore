@@ -220,3 +220,8 @@ __marimo__/
 # Local review data and exports
 /review-data/
 /results/
+
+# Project-local Neon agent tooling
+/.agents/skills/neon/
+/.agents/skills/neon-postgres/
+/.codex/config.toml

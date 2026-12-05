@@ -2,6 +2,7 @@ import html
 import json
 import os
 from pathlib import Path
+from uuid import uuid4
 
 import streamlit as st
 from streamlit.errors import StreamlitSecretNotFoundError
@@ -189,12 +190,16 @@ def main():
     if dataset["dataset_id"] == "B1-demo":
         st.caption("Пробный опрос · вымышленные карточки")
     source = (type(store).__name__, store.key, store.fingerprint, os.getenv("REVIEW_DB_PATH"))
+    writer = st.session_state.setdefault("writer", uuid4().hex)
     last_snapshot = st.session_state.get("snapshot")
     if last_snapshot != (source, revision):
-        st.session_state.widget_revision = revision
+        same_writer = (last_snapshot is not None and last_snapshot[0] == source
+                       and progress.get("last_writer") == writer)
+        if not same_writer:
+            st.session_state.widget_revision = revision
+            if last_snapshot is not None and last_snapshot[0] == source:
+                st.warning("Ответы изменились в другой вкладке. Показана последняя сохранённая версия.")
         st.session_state.snapshot = (source, revision)
-        if last_snapshot is not None and last_snapshot[0] == source:
-            st.warning("Ответы изменились в другой вкладке. Показана последняя сохранённая версия.")
 
     steps = sequence(dataset)
     cursor = len(progress["submitted"])
@@ -239,7 +244,7 @@ def main():
 
     if updated_progress is not None:
         try:
-            revision = store.save(revision, updated_progress)
+            revision = store.save(revision, {**updated_progress, "last_writer": writer})
         except WriteConflict:
             st.rerun()
         except StorageError:
