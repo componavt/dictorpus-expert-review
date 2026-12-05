@@ -1,0 +1,53 @@
+[data-testid="stLayoutWrapper"]:has(> .st-key-active-context) {
+    position: sticky;
+    top: 3.75rem;
+    z-index: 2;
+}
+
+.st-key-active-context .review-context {
+    margin: 0;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid currentColor;
+    border-radius: 0.5rem;
+    background: var(--st-background-color, Canvas);
+    color: var(--st-text-color, CanvasText);
+    font-size: 1.25rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: min(35dvh, 15rem);
+    overflow-y: auto;
+}
+
+.review-context mark {
+    padding: 0 0.15em;
+    border-radius: 0.15em;
+    background: #facc55;
+    color: #241b08;
+    font-weight: 650;
+}
+
+.review-progress-label {
+    margin: 0 0 0.3rem;
+}
+
+.review-progress {
+    display: flex;
+    gap: 0.2rem;
+}
+
+.review-progress span {
+    flex: 1;
+    height: 0.6rem;
+    border: 2px solid transparent;
+    border-radius: 0.15rem;
+    background: var(--st-secondary-background-color, #e6e8ee);
+}
+
+.review-progress span[data-state="complete"] {
+    background: var(--segment-color);
+}
+
+.review-progress span[aria-current="step"] {
+    border-color: var(--segment-color);
+}

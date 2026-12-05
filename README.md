@@ -1,106 +1,87 @@
-# dictorpus-gloss-picker
-🔍✨ Streamlit app for picking the best English gloss among multiple human or machine translation candidates 🧐🔤
+# Dictorpus Expert Review
 
-```
-   ┌─────────────────────────────────────────┐
-   │   lake          🥇 (9 votes)             
-   │   small lake    🥈 (4 votes)             
-   │   pond          🥉 (1 vote)              
-   │                                           
-   │   You pick. We remember. Nobody argues.  
-   └─────────────────────────────────────────┘
-```
+Опросник B1 для экспертной оценки морфологических разборов. На каждой карточке контекст раскрывается от K1 до FULL. Эксперт отмечает допустимость каждого разбора и решает, достаточно ли контекста для выбора. В локальном пилоте три вымышленные карточки.
 
-**A tiny Streamlit app for a very unglamorous but very necessary job:**
-choosing the single best English gloss when several human editors
-(or several translation models) disagree about the same word.
+## Запуск
 
-> Lexicographers have been quietly disagreeing about translations since
-> the invention of writing. This app just gives that disagreement a UI. 🧑‍⚖️
-
----
-
-## 🤔 Why does this exist?
-
-The [dictorpus](https://github.com/componavt/dictorpus) project (VepKar corpus)
-and its research sandbox [dictorpus-space](https://github.com/componavt/dictorpus-space)
-both produce situations where **one concept has multiple candidate English
-glosses** and a human needs to pick a winner:
-
-1. **Legacy ambiguity** — old editors typed `"lake"` in one entry and
-   `"small lake"` in another, for the same Russian gloss `"небольшое озеро"`.
-2. **Model ambiguity** — six different MT models (Google, Helsinki-NLP,
-   NLLB, TowerPlus, Hunyuan-MT, ALMA-R) translate the same gloss six
-   different ways, and somebody has to adjudicate.
-
-Both problems have **the same shape**: a list of candidates, a frequency
-hint, and a human who clicks a button. So instead of building two tools,
-we built one. 🪄
-
----
-
-## 🖼️ What it looks like
-
-```
-┌──────────────────────────────────────────────────────┐
-│  Task 47 of 312                              NOUN 📘 
-│  Russian gloss: "небольшое озеро"                    
-│  Lemmas affected: 14      Languages: krl, lud, olo   
-│                                                       
-│  ⭐ Suggested: lake                                   
-│                                                       
-│  ○ lake         (9 votes)                            
-│  ○ small lake   (4 votes)                            
-│  ○ pond         (1 vote)                             
-│  ○ ✏️ type your own                                   
-│                                                       
-│  [ Accept ]   [ Skip for now ]   [ ← Back ]          
-└──────────────────────────────────────────────────────┘
-```
-
-No JavaScript. No React. No "let's add Kubernetes." Just Streamlit,
-a CSV in, a CSV out. 🐍
-
----
-
-## 🧰 Installation
+Требуется Python 3.12 или новее.
 
 ```bash
-git clone https://github.com/componavt/dictorpus-gloss-picker.git
-cd dictorpus-gloss-picker
 python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-## 🚀 Running it
+Откройте [http://127.0.0.1:8501](http://127.0.0.1:8501). Вкладки одного запуска используют общее назначение. Ответы и текущий уровень хранятся в `review-data/progress.sqlite3`. Для чистого пробного прогона укажите новый путь в `REVIEW_DB_PATH`.
+
+## Проверка в браузере
+
+1. На первой карточке попробуйте нажать «Дальше» с пустыми полями. На K1 отметьте A как «не ясно», B как «да». Появится «Да, один разбор» и пояснение об условиях множественного выбора. Выберите одиночный режим, проверьте, что приложение указывает B, и нажмите «Дальше».
+2. На K2 отметки допустимости перенесены с K1, вопрос о выборе разборов пуст. Отметьте A как «да», введите комментарий и подтвердите ввод клавишей Enter или уходом из поля. Дождитесь сообщения «Черновик сохранён», закройте вкладку и остановите Streamlit. Запустите его с той же конфигурацией и откройте прежний адрес. Должны восстановиться уровень, отметки и комментарий. Поставьте B «нет», подтвердите A и завершите карточку. При прокрутке контекст остаётся сверху, а полоса под ним показывает этапы текущей карточки.
+3. На второй карточке поставьте по «да» обоим кандидатам. Выберите множественный режим и оба кандидата. При переключении на «Да, один разбор» выберите кандидата явно. После K2 откроется третья карточка. На ней попробуйте «Подходящего разбора в списке нет» и предложите свой разбор.
+4. На итоговом экране нажмите «Скачать ответы (CSV)». У `demo-02` уровни K3 и FULL имеют статус `repeated` и ссылаются на K2. У `demo-03` FULL ссылается на K3.
+
+Автоматические проверки:
 
 ```bash
-streamlit run app.py -- --input data/ambiguous_existing_en_by_task_summary.csv --mode reuse_ambiguous
+.venv/bin/python -m pip install -r requirements-import.txt
+.venv/bin/python -m unittest discover -s tests -v
 ```
 
-or, in the future, for multi-model adjudication:
+## Данные и экспорт
+
+CSV содержит строку на кандидата. Внутренний JSON содержит запись на уровень со списком кандидатов и доступен через `expert_review.export.export_files()`. В выгрузку попадают сданные уровни, ссылки на повторы и подключённый K0. Черновик остаётся в базе. Время сдачи хранится в UTC. Для повтора `repeat_of_level` указывает на оценённый уровень, а `evaluated_at` содержит время его оценки.
+
+| Значение `source` | Происхождение |
+| --- | --- |
+| `spreadsheet` | Исходные ответы K0 |
+| `streamlit` | Ответы, сданные в этом приложении |
+| `mini_app` | Исторические ответы |
+| `repeated_context` | Ссылка на оценённый фрагмент |
+
+Поле `recognition` остаётся в данных. Пустое значение обозначает отсутствие ответа, `False` — явное «нет». В пилоте эксперт может упомянуть узнавание в комментарии.
+
+Версия вопросов `B1-context-2` подставляет оценки допустимости с предыдущего сданного уровня той же карточки. Их можно исправить. Выбор конкретного разбора и комментарий заполняются заново. В CSV `prefilled_from_level` указывает исходный уровень, а `changed_from_prefill` показывает, изменилась ли итоговая отметка кандидата. Версия `B1-context-1` сохраняет прежний порядок ввода с пустыми полями и исходный формат CSV.
+
+Формат набора показан в `fixtures/demo.json`. Локально путь к набору задаётся через `REVIEW_DATASET_PATH`, путь к подготовленному K0 — через `REVIEW_K0_PATH`. Ключ прогресса включает идентификаторы набора и эксперта, версию набора и версию вопросов. Приложение проверяет отпечаток нормализованного набора. При изменении карточек, кандидатов или их порядка увеличьте версию набора. Перенос прогресса на новую версию требует отдельной сверки. Старый прогресс исходного демонстрационного набора читается по известному отпечатку.
+
+### Подготовка рабочего B1-v8
+
+`tools.prepare_b1` сверяет выданный K0, таблицу ответов, четыре уровня контекста и метаданные кандидатов по идентификаторам и порядку. Для B1-v8 проверяются 30 карточек и 98 ответов кандидатов. Файлы из закрытого контура передаются как аргументы.
 
 ```bash
-streamlit run app.py -- --input data/03_translation_review_queue.csv --mode model_comparison
+.venv/bin/python -m tools.prepare_b1 \
+  --sheets /private/workbooks \
+  --source /private/context-metadata \
+  --issued /private/issued-k0.xlsx \
+  --response /private/answered-k0.csv \
+  --timing /private/k0-time.txt \
+  --expert-id reviewer-id
 ```
 
-## 📦 Input / output contract
+Без `--output-dir` выполняется только проверка. Для подготовки загрузки укажите новый закрытый каталог. В нём появятся `dataset.json`, `k0.json` и исходный `k0-time.txt`. Время работы хранится отдельно от времени сдачи отдельных уровней. Реальные ответы, результаты и настройки подключения хранятся вне Git. Локальные каталоги `review-data/`, `results/` и файл `.streamlit/secrets.toml` исключены из Git.
 
-| Direction | File | Format |
-|---|---|---|
-| In | `*_summary.csv` or `*_review_queue.csv` | one row per decision task |
-| Out | `decisions.csv` | `task_key, accepted_en, decision_source, reviewer, timestamp` |
+### Streamlit Community Cloud
 
-Decisions are **appended**, never overwritten — because losing a Friday
-afternoon of adjudication to a crashed laptop is a special kind of grief. 😱
+1. Отправьте код и синтетический набор в ветку GitHub, которую будет читать Community Cloud. Проверьте список файлов до коммита.
 
-## 🧪 Status
+   ```bash
+   git add .gitignore .streamlit/config.toml README.md app.py expert_review fixtures requirements.txt requirements-import.txt tests tools
+   git diff --cached --name-only
+   git commit -m "Build the Streamlit expert review pilot"
+   git push origin main
+   ```
 
-Early and honest: this repo exists because somebody (hi 👋) had 2063
-ambiguous glosses and a strong dislike of guessing. Expect rough edges.
+2. Подготовьте отдельную облачную PostgreSQL для пилота. У роли приложения должны быть права на создание таблицы `progress`, чтение и запись.
+3. Подключите GitHub к Community Cloud. При создании приложения укажите репозиторий `componavt/dictorpus-expert-review`, ветку `main` и файл `app.py`. В **Advanced settings** выберите Python 3.13 и введите строку подключения в **Secrets**.
 
-## 📜 License
+   ```toml
+   [review]
+   postgres_dsn = "postgresql://user:password@host/database?sslmode=require"
+   ```
 
-Same spirit as the parent project — open, low-drama, corpus-friendly.
+4. После запуска в **Settings → Sharing** выберите доступ только для указанных людей. Пройдите пробный сценарий, перезапустите приложение и проверьте восстановление черновика из новой вкладки и итоговую выгрузку.
 
+Без `dataset_json` приложение использует синтетический набор. Рабочее назначение подключается отдельно после пробного прогона. В секции `[review]` задаются `dataset_json` и `k0_json` как строки с содержимым подготовленных JSON-файлов. У рабочего назначения свои идентификаторы набора и эксперта. Перед загрузкой зафиксируйте версию процедуры. Для локальной проверки PostgreSQL с файлами набора и K0 используйте `REVIEW_POSTGRES_DSN`. По умолчанию локальная установка использует SQLite.
+
+[Развёртывание в Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) · [Настройки приложения](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/app-settings) · [Доступ к закрытому приложению](https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app)
